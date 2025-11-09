@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ErkinHelek.com</title>
+  <style>
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#0f172a;color:white;display:flex;align-items:center;justify-content:center;height:100vh;flex-direction:column;text-align:center}
+    h1{font-size:40px;margin-bottom:10px;color:#7c3aed}
+    p{color:#94a3b8}
+    input{padding:10px;border-radius:8px;border:none;margin-top:10px;font-size:16px}
+    button{background:#7c3aed;color:white;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;font-size:16px;margin-left:8px}
+    button:hover{background:#6d28d9}
+    code{background:rgba(255,255,255,0.04);padding:2px 6px;border-radius:4px}
+  </style>
+</head>
+<body>
+  <h1>ErkinHelek.com</h1>
+  <p>Bu site şu anda kilitli. Giriş yapmak için şifre gereklidir.</p>
+  <div>
+    <input id="pw" type="password" placeholder="Şifreyi gir">
+    <button onclick="unlock()">Kilidi Aç</button>
+  </div>
+  <p id="msg" style="margin-top:12px;color:#94a3b8;font-size:14px">Demo şifre: <code>letmein</code></p>
+
+  <script>
+    async function sha256(text){
+      const data = new TextEncoder().encode(text);
+      const hash = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,'0')).join('');
+    }
+    const hash = "1c8bfe8f801d79745c4631d09fff36c82aa37fc4cce4fc946683d7b336b63032"; // "letmein"
+    async function unlock(){
+      const val=document.getElementById("pw").value;
+      const hashed=await sha256(val);
+      const msgEl = document.getElementById("msg");
+      if(hashed===hash){
+        document.body.innerHTML="<h1>ErkinHelek.com</h1><p>Site kilidi başarıyla açıldı!</p>";
+      }else{
+        msgEl.innerText="Hatalı şifre, tekrar deneyin.";
+      }
+    }
+    document.addEventListener('keydown', function(e){ if(e.key==='Enter'){ unlock(); } });
+  </script>
+</body>
+</html>
